@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório AutorIA - Mídias Digitais</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-human: #38bdf8;
+            --accent-ai: #a855f7;
+        }
+        body
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--accent-human), var(--accent-ai));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .setup-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: var(--text-color);
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.01);
+        }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .output-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 150px;
+        }
+
+        .human-card {
+            border-left: 4px solid var(--accent-human);
+            background-color: #162e44;
+        }
+
+        .ai-card {
+            border-left: 4px solid var(--accent-ai);
+            background-color: #2e1644;
+        }
+
+        .prompt-box {
+            grid-column: 1 / -1;
+            background-color: #1e293b;
+            border: 1px dashed #64748b;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .tag-human { background-color: var(--accent-human); color: #000; }
+        .tag-ai { background-color: var(--accent-ai); color: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Plataforma AutorIA</h1>
+        <p>Coautoria Humano-Inteligência Artificial nas Mídias Digitais</p>
+    </header>
+
+    <main>
+        <div class="setup-card">
+            <div class="form-group">
+                <label for="mediaType">1. Escolha o Formato da Mídia Digital:</label>
+                <select id="mediaType">
+                    <option value="video">Vídeo Curto (Reels / TikTok)</option>
+                    <option value="audio">Podcast / Audio-storytelling</option>
+                    <option value="image">Carrossel para Rede Social (Visual)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="userIdea">2. Qual é a ideia central ou tema da campanha?</label>
+                <textarea id="userIdea" rows="3" placeholder="Ex: Conscientização sobre reciclagem de lixo eletrônico..."></textarea>
+            </div>
+
+            <button onclick="gerarCoautoria()">Iniciar Processo de AutorIA</button>
+        </div>
+
+        <div id="outputGrid" class="output-grid">
+            <div class="card human-card">
+                <span class="tag tag-human">Papel do Humano (Você)</span>
+                <h3>Direção Estratégica & Curadoria</h3>
+                <p id="humanRole"></p>
+            </div>
+
+            <div class="card ai-card">
+                <span class="tag tag-ai">Papel da IA</span>
+                <h3>Escala & Geração Base</h3>
+                <p id="aiRole"></p>
+            </div>
+
+            <div class="prompt-box">
+                <span class="tag" style="background-color: #64748b; color: white;">Resultado da Fusão</span>
+                <h3>Prompt de Coautoria Gerado:</h3>
+                <p style="font-style: italic; color: #cbd5e1;" id="finalPrompt"></p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function gerarCoautoria() {
+    const media = document.getElementById('mediaType').value;
+    const ideia = document.getElementById('userIdea').value.trim();
+    
+    if (!ideia) {
+        alert("Por favor, digite uma ideia central para o seu projeto!");
+        return;
+    }
+
+    let humanText = "";
+    let aiText = "";
+    let promptText = "";
+
+    if (media === "video") {
+        humanText = `Definir o tom emocional do vídeo, escolher a música de fundo e fazer a validação dos fatos apresentados na tela. Cortar excessos do roteiro da IA.`;
+        aiText = `Escrever 3 variações de roteiros de 30 segundos, sugerir ganchos de retenção nos primeiros 3 segundos e descrever as pistas visuais para cada cena.`;
+        promptText = `[Atue como roteirista de TikTok] Crie um roteiro de 30 segundos baseado na ideia: "${ideia}". Inclua indicações de cortes rápidos, texto para aparecer na tela e um gancho inicial impactante.`;
+    } else if (media === "audio") {
+        humanText = `Gravar a locução final imprimindo ritmo e sentimentos que a IA não replica perfeitamente. Editar a ordem das falas para criar suspense.`;
+        aiText = `Gerar os efeitos sonoros de fundo mais adequados, limpar ruídos da voz humana e estruturar tópicos lógicos para o roteiro do podcast.`;
+        promptText = `[Atue como podcaster profissional] Crie um roteiro estruturado em formato de narrativa em áudio (storytelling) sobre: "${ideia}". Divirta o texto em Introdução, Clímax e Chamada para Ação.`;
+    } else {
+        humanText = `Garantir a identidade de marca (paleta de cores do projeto), aprovar a estética das artes e escrever as legendas focadas na comunidade.`;
+        aiText = `Expandir a ideia central em 4 conceitos de imagens conceituais e criar variações de slogans chamativos para os títulos dos slides.`;
+        promptText = `[Atue como Diretor de Arte] Crie uma sequência de prompts descritivos para o Midjourney/DALL-E criar imagens em estilo Flat Illustration sobre: "${ideia}". Use cores contrastantes e aspecto moderno.`;
+    }
+
+    document.getElementById('humanRole').innerText = humanText;
+    document.getElementById('aiRole').innerText = aiText;
+    document.getElementById('finalPrompt').innerText = promptText;
+    
+    document.getElementById('outputGrid').style.display = 'grid';
+}
+</script>
+
+</body>
+</html>
